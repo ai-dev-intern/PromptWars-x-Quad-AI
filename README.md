@@ -49,7 +49,7 @@ Android uses MVVM and local/cloud repositories. Only the backend creates cloud i
 
 ## Live Demo & Test Credentials
 
-The standalone APK opens in **Demonstration** mode. No login, API key, or internet is required. There are no public test passwords.
+[Download the Android demo APK](https://github.com/ai-dev-intern/PromptWars-x-Quad-AI/releases/download/v0.1.0-demo/SAFE-Layer-demo.apk) for Android 10 or later. The standalone APK opens in **Demonstration** mode. No login, API key, or internet is required. There are no public test passwords.
 
 1. Tap **Shield → Digital arrest**. Optionally play the synthetic recording.
 2. Tap **Decline simulated call**, then **Analyze**. Review the local risk score and detected signals.
@@ -111,4 +111,4 @@ See [API and architecture notes](docs/architecture.md) and [Android verification
 
 ## Verification
 
-The backend type check, ESLint and all 15 Vitest tests passed locally. The production dependency audit found zero vulnerabilities at the time of verification. Android unit tests and APK assembly are configured in [GitHub Actions](https://github.com/ai-dev-intern/PromptWars-x-Quad-AI/actions). Live provider and physical-device checks require the configuration described above.
+The backend type check, ESLint and all 15 Vitest tests passed locally. The production dependency audit found zero vulnerabilities at the time of verification. All seven Android unit tests and debug APK assembly passed in [GitHub Actions](https://github.com/ai-dev-intern/PromptWars-x-Quad-AI/actions/runs/47499351925). Live provider and physical-device checks require the configuration described above.
