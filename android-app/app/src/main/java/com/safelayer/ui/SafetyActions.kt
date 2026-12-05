@@ -9,6 +9,7 @@ import com.safelayer.screening.evaluateNumber
 import com.safelayer.screening.normalizePhone
 import com.safelayer.screening.numberKey
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -127,3 +128,4 @@ suspend fun cacheGuardianNumbers(app: SafeLayerApp, uid: String, circle: Map<Str
         }
     }
 }
+fun SafetyViewModel.clearAnalysis() { data.update { it.copy(analysis = null) } }

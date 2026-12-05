@@ -111,4 +111,4 @@ See [API and architecture notes](docs/architecture.md) and [Android verification
 
 ## Verification
 
-The backend type check, ESLint and all 15 Vitest tests passed locally. Android unit tests and APK assembly are configured in [GitHub Actions](https://github.com/ai-dev-intern/PromptWars-x-Quad-AI/actions). Live provider and physical-device checks require the configuration described above.
+The backend type check, ESLint and all 15 Vitest tests passed locally. The production dependency audit found zero vulnerabilities at the time of verification. Android unit tests and APK assembly are configured in [GitHub Actions](https://github.com/ai-dev-intern/PromptWars-x-Quad-AI/actions). Live provider and physical-device checks require the configuration described above.

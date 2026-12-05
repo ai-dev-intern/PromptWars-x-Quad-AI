@@ -99,7 +99,7 @@ private fun CallAnalysis(model: SafetyViewModel, state: ScreenState) {
     if (state.demo) {
         Text("Simulate an incoming call", style = MaterialTheme.typography.titleLarge)
         DemoData.scenarios.keys.forEach { label ->
-            Action(label, enabled = !state.busy, primary = false) { scenario = label; transcript = DemoData.scenarios.getValue(label); rejected = false }
+            Action(label, enabled = !state.busy, primary = false) { scenario = label; transcript = DemoData.scenarios.getValue(label); rejected = false; model.clearAnalysis() }
         }
         if (scenario.isNotBlank()) {
             val category = when (scenario) {
@@ -107,11 +107,12 @@ private fun CallAnalysis(model: SafetyViewModel, state: ScreenState) {
                 "Unrecognized caller" -> "Unverified caller"
                 else -> "Potential scam"
             }
-            Fact(if (rejected) "Simulated call declined" else "Simulated incoming call / $category", "Fictional caller: $scenario")
+            RiskLabel(category)
+            Fact(if (rejected) "Simulated call declined" else "Simulated incoming call", "Fictional caller: $scenario")
             Action("Decline simulated call", enabled = !rejected, danger = true) { rejected = true }
         }
     }
-    Input("What did the caller say?", transcript, { transcript = it.take(8000) }, lines = 3)
+    Input("What did the caller say?", transcript, { transcript = it.take(8000); model.clearAnalysis() }, lines = 3)
     if (!state.demo && state.signedIn) {
         Action("Import authorized audio", !state.busy, primary = false) { selectAudio.launch(arrayOf("audio/*")) }
         if (recording != null) Text("Recording selected. Limit: 1.5 MB.")
@@ -120,6 +121,7 @@ private fun CallAnalysis(model: SafetyViewModel, state: ScreenState) {
     DemoAudio(context, model, state, consent)
     Action("Analyze", !state.busy) { model.analyze(transcript, consent, recording, false) }
     val result = state.analysis ?: return
+    RiskLabel(result.riskLevel.lowercase().replaceFirstChar(Char::uppercase))
     Fact("${result.riskLevel.lowercase().replaceFirstChar(Char::uppercase)} / ${result.riskScore} of 100",
         "${result.summary}\nAnalysis: ${result.source}")
     result.manipulationIndicators.forEach { Text("• $it") }

@@ -47,7 +47,7 @@ fun IncidentList(model: SafetyViewModel, state: ScreenState, reviewsOnly: Boolea
     val rows = when {
         guardian && state.demo -> state.history.filter { demoGuardian in it.recipients }
         guardian -> state.remote
-        else -> (state.remote + state.history).distinctBy { it.id }.sortedByDescending { it.createdAt }
+        else -> userRecords(state.remote, state.history)
     }.filter { !reviewsOnly || it.latestReview != null || it.status == "ACKNOWLEDGED" }
     if (rows.isEmpty()) Fact("No incidents here", "Incoming call checks and saved events appear here as they become available.")
     rows.forEach { record ->
@@ -144,4 +144,12 @@ private fun GuardianContactOptions(model: SafetyViewModel, state: ScreenState) {
             model.notify("Use your usual messaging app to contact someone you trust.")
         }
     }
+}
+private fun userRecords(remote: List<Incident>, local: List<Incident>): List<Incident> {
+    val byId = local.associateBy { it.id }
+    val enriched = remote.map { incident ->
+        val copy = byId[incident.id] ?: return@map incident
+        incident.copy(caller = copy.caller, reportReference = copy.reportReference)
+    }
+    return (enriched + local).distinctBy { it.id }.sortedByDescending { it.createdAt }
 }

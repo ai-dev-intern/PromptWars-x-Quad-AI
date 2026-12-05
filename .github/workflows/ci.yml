@@ -17,18 +17,28 @@ jobs:
       - run: npm run build
       - run: npm test
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Verify Android SDK
+        run: |
+          if [[ ! -d "$ANDROID_HOME/platforms/android-36" || ! -d "$ANDROID_HOME/build-tools/35.0.0" ]]; then
+            sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          fi
       - uses: gradle/actions/setup-gradle@v4
       - working-directory: android-app
-        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        run: |
+          set -o pipefail
+          if ! bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then
+            while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done < <(grep -E '^(e:|error:|> |FAILURE:)' "$RUNNER_TEMP/gradle-build.log" | tail -20)
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: safe-layer-demo-debug-apk

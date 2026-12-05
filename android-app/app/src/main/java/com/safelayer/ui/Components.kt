@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -90,4 +91,16 @@ fun openUri(context: Context, uri: String, failure: () -> Unit) {
 fun shareText(context: Context, heading: String, text: String, failure: () -> Unit) {
     val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     runCatching { context.startActivity(Intent.createChooser(intent, heading)) }.onFailure { failure() }
+}
+
+@Composable
+fun RiskLabel(label: String) {
+    val color = when (label) {
+        "Trusted circle member", "Low" -> Color(0xFF126851)
+        "Known contact" -> Color(0xFF194D9C)
+        "Unverified caller", "Suspicious" -> Color(0xFF815300)
+        "Potential scam", "High" -> Color(0xFFAB1827)
+        else -> Color(0xFF4D5964)
+    }
+    Text(label, style = MaterialTheme.typography.titleMedium, color = color, fontWeight = FontWeight.Bold)
 }
