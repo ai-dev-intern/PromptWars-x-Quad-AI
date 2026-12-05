@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+.gradle/
+.kotlin/
+**/build/
+local.properties
+google-services.json
+*service-account*.json
+.tooling/
+artifacts/
+*.jks

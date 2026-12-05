@@ -1,0 +1,11 @@
+{
+  "id": "synthetic-demo-incident",
+  "demo": true,
+  "type": "CALL",
+  "risk": "HIGH",
+  "scenario": "Digital arrest",
+  "primary": "Alex Example",
+  "secondary": "Jamie Example",
+  "expectedEscalationSeconds": 30,
+  "expectedReportState": "Draft only"
+}

@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
+    function linked(uid) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)/protectedUsers/$(uid)) &&
+        get(/databases/$(database)/documents/guardianProfiles/$(request.auth.uid)).data.verificationStatus == 'Verified';
+    }
+    match /users/{uid} {
+      allow get: if own(uid);
+      match /protectedUsers/{owner} { allow read: if own(uid); }
+      match /incidents/{id} {
+        allow read: if own(uid) || (linked(uid) && request.auth.uid in resource.data.recipients);
+        match /reviews/{review} {
+          allow read: if own(uid) || (linked(uid) && request.auth.uid in
+            get(/databases/$(database)/documents/users/$(uid)/incidents/$(id)).data.recipients);
+        }
+      }
+    }
+    match /guardianProfiles/{uid} { allow get: if own(uid); }
+    match /guardianCircles/{uid} { allow get: if own(uid); }
+    match /guardianAlerts/{id} {
+      allow read: if signedIn() && request.auth.uid == resource.data.recipientGuardianId && linked(resource.data.protectedUserId);
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
