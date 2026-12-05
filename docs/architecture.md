@@ -1,4 +1,4 @@
-﻿# Architecture and REST contract
+# Architecture and REST contract
 
 ## Data ownership
 
@@ -35,6 +35,6 @@ Incident lists and details are read through Firestore, with linkage rules. Draft
 
 ## Release and deployment
 
-Download the successful Android CI artifact or build it locally. For a public release, attach the verified debug demo APK and checksum to a GitHub prerelease. Treat it as a hackathon build intended for sideloading. A store release requires a separately managed signing key and Android publishing configuration.
+Download the successful Android CI artifact or build it locally. For a public release, run **Publish Android demo** from GitHub Actions with a successful SAFE Layer CI run ID and a versioned demo tag. The workflow verifies the APK signature and attaches the build and checksum to a GitHub prerelease. Treat it as a hackathon build intended for sideloading. A store release requires a separately managed signing key and Android publishing configuration.
 
 Run the Node API on a host with an always-on process and a fixed HTTPS URL. A static host can serve project instructions but cannot run live escalation. Build the APK with the HTTPS URL and public Firebase configuration. Keep billing disabled unless the project owner separately authorizes it. Local Node and the on-device demo are supported when always-on hosting is unavailable.

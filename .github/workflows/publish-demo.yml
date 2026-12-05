@@ -1,0 +1,56 @@
+name: Publish Android demo
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful SAFE Layer CI run ID
+        required: true
+        type: string
+      release_tag:
+        description: Demo tag such as v0.1.0-demo
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_RUN: ${{ inputs.build_run }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - name: Verify source build
+        id: source
+        run: |
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-demo$ ]]
+          result=$(gh run view "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --json name,headSha,status,conclusion)
+          [[ "$(jq -r .name <<< "$result")" == "SAFE Layer CI" ]]
+          [[ "$(jq -r .status <<< "$result")" == "completed" ]]
+          [[ "$(jq -r .conclusion <<< "$result")" == "success" ]]
+          printf 'sha=%s\n' "$(jq -r .headSha <<< "$result")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: safe-layer-demo-debug-apk
+          path: release-files
+          run-id: ${{ inputs.build_run }}
+          github-token: ${{ github.token }}
+      - name: Verify and publish APK
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        working-directory: release-files
+        run: |
+          mv app-debug.apk SAFE-Layer-demo.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose SAFE-Layer-demo.apk
+          sha256sum SAFE-Layer-demo.apk > SHA256SUMS.txt
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "This release tag already exists."
+            exit 0
+          fi
+          gh release create "$RELEASE_TAG" SAFE-Layer-demo.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease \
+            --title "SAFE Layer Android demo $RELEASE_TAG" \
+            --notes "Native Android 10+ hackathon demo. Install the APK, open Shield and select Digital arrest. The fictional protected-user and guardian flows run without credentials. See the README for Firebase and Gemini configuration."
